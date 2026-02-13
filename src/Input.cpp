@@ -1,7 +1,9 @@
 #include "Input.h"
 
 Input::Input() 
-    : redBtnCurrent(false), redBtnLast(false), redBtnPressTime(0), 
+    : greenBtnCurrent(false), greenBtnLast(false), greenBtnPressTime(0), 
+      greenBtnState(ButtonState::IDLE),
+      redBtnCurrent(false), redBtnLast(false), redBtnPressTime(0), 
       redBtnState(ButtonState::IDLE),
       joyX(512), joyY(512), joyBtnCurrent(false), joyBtnLast(false), 
       joyBtnPressTime(0), joyBtnState(ButtonState::IDLE),
@@ -11,12 +13,17 @@ Input::Input()
 
 void Input::begin() {
     // Configure pins
-    pinMode(PIN_JOYSTICK_BTN, INPUT_PULLUP);
+    pinMode(PIN_BTN_GREEN, INPUT_PULLUP);
     pinMode(PIN_BTN_RED, INPUT_PULLUP);
+    pinMode(PIN_JOYSTICK_BTN, INPUT_PULLUP);
     
     // Initialize joystick center
     joyX = analogRead(PIN_JOYSTICK_X);
     joyY = analogRead(PIN_JOYSTICK_Y);
+}
+
+bool Input::readGreenButton() {
+    return digitalRead(PIN_BTN_GREEN) == LOW;
 }
 
 bool Input::readRedButton() {
@@ -56,6 +63,26 @@ void Input::update() {
         return;
     }
     lastDebounceTime = currentTime;
+    
+    // Read green button
+    greenBtnLast = greenBtnCurrent;
+    greenBtnCurrent = readGreenButton();
+    
+    if (greenBtnCurrent && !greenBtnLast) {
+        // Button just pressed
+        greenBtnPressTime = currentTime;
+        greenBtnState = ButtonState::PRESSED;
+    } else if (!greenBtnCurrent && greenBtnLast) {
+        // Button released
+        if (greenBtnState == ButtonState::PRESSED) {
+            uint32_t pressDuration = currentTime - greenBtnPressTime;
+            if (pressDuration >= LONG_PRESS_MS) {
+                greenBtnState = ButtonState::LONG_PRESS;
+            } else {
+                greenBtnState = ButtonState::SHORT_PRESS;
+            }
+        }
+    }
     
     // Read red button
     redBtnLast = redBtnCurrent;
@@ -112,6 +139,14 @@ void Input::update() {
     }
 }
 
+bool Input::wasGreenButtonShortPress() {
+    return greenBtnState == ButtonState::SHORT_PRESS;
+}
+
+bool Input::wasGreenButtonLongPress() {
+    return greenBtnState == ButtonState::LONG_PRESS;
+}
+
 bool Input::wasRedButtonShortPress() {
     return redBtnState == ButtonState::SHORT_PRESS;
 }
@@ -129,6 +164,11 @@ bool Input::wasJoystickButtonLongPress() {
 }
 
 void Input::resetButtonStates() {
+    if (greenBtnState == ButtonState::SHORT_PRESS || 
+        greenBtnState == ButtonState::LONG_PRESS) {
+        greenBtnState = ButtonState::IDLE;
+    }
+    
     if (redBtnState == ButtonState::SHORT_PRESS || 
         redBtnState == ButtonState::LONG_PRESS) {
         redBtnState = ButtonState::IDLE;

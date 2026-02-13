@@ -39,6 +39,7 @@
 #define PIN_JOYSTICK_BTN 2
 
 // Buttons
+#define PIN_BTN_GREEN   A0
 #define PIN_BTN_RED     A3
 
 // Buzzer

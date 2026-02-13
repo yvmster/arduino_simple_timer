@@ -98,8 +98,8 @@ void TimerManager::handleMenuState() {
         }
     }
     
-    // Joystick button - select
-    if (input->wasJoystickButtonShortPress()) {
+    // Green button - select/start
+    if (input->wasGreenButtonShortPress()) {
         if (selectedPreset == 8) {  // Custom timer
             appState = AppState::CUSTOM_SETUP;
             display->setNeedsFullRedraw();
@@ -255,8 +255,8 @@ void TimerManager::handleCustomSetupState() {
                                       customSeconds, customSelectedField);
     }
     
-    // Joystick button - start
-    if (input->wasJoystickButtonShortPress()) {
+    // Green button - start
+    if (input->wasGreenButtonShortPress()) {
         startCustomTimer();
     }
     

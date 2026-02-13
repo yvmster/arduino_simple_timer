@@ -22,6 +22,11 @@ enum class JoystickDirection {
 class Input {
 private:
     // Button states
+    bool greenBtnCurrent;
+    bool greenBtnLast;
+    uint32_t greenBtnPressTime;
+    ButtonState greenBtnState;
+    
     bool redBtnCurrent;
     bool redBtnLast;
     uint32_t redBtnPressTime;
@@ -41,6 +46,7 @@ private:
     uint32_t lastDebounceTime;
     
     // Helper methods
+    bool readGreenButton();
     bool readRedButton();
     bool readJoystickButton();
     JoystickDirection readJoystickDirection();
@@ -51,12 +57,17 @@ public:
     void begin();
     void update();
     
-    // Red button
+    // Green button (select/start)
+    bool isGreenButtonPressed() { return greenBtnCurrent; }
+    bool wasGreenButtonShortPress();
+    bool wasGreenButtonLongPress();
+    
+    // Red button (cancel/back)
     bool isRedButtonPressed() { return redBtnCurrent; }
     bool wasRedButtonShortPress();
     bool wasRedButtonLongPress();
     
-    // Joystick button
+    // Joystick button (optional/alternative)
     bool isJoystickButtonPressed() { return joyBtnCurrent; }
     bool wasJoystickButtonShortPress();
     bool wasJoystickButtonLongPress();
