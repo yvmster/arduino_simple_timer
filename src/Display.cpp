@@ -1,5 +1,6 @@
 #include "Display.h"
 #include "Timer.h"
+#include <SPI.h>
 
 // Preset names
 const char* PRESET_NAMES[] = {
@@ -23,10 +24,37 @@ Display::~Display() {
 }
 
 void Display::begin() {
+    // Configure pins manually first
+    pinMode(PIN_TFT_CS, OUTPUT);
+    pinMode(PIN_TFT_DC, OUTPUT);
+    pinMode(PIN_TFT_RST, OUTPUT);
+    
+    // Hardware reset sequence for ILI9486
+    digitalWrite(PIN_TFT_RST, HIGH);
+    delay(10);
+    digitalWrite(PIN_TFT_RST, LOW);
+    delay(20);  // Hold reset low for 20ms
+    digitalWrite(PIN_TFT_RST, HIGH);
+    delay(150); // Wait for display to initialize
+    
+    // Initialize SPI first
+    SPI.begin();
+    SPI.setClockDivider(SPI_CLOCK_DIV2);  // 8MHz on 16MHz Arduino
+    SPI.setDataMode(SPI_MODE0);
+    SPI.setBitOrder(MSBFIRST);
+    
+    // Create and initialize display
     tft = new Adafruit_ILI9341(PIN_TFT_CS, PIN_TFT_DC, PIN_TFT_RST);
     tft->begin();
+    
+    // Additional delay after begin
+    delay(100);
+    
     tft->setRotation(SCREEN_ROTATION);
     tft->fillScreen(COLOR_BACKGROUND);
+    
+    // Clear the "needs redraw" flag since we just initialized
+    needsFullRedraw = false;
 }
 
 void Display::clear() {
