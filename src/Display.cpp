@@ -4,15 +4,15 @@
 
 // Preset names
 const char* PRESET_NAMES[] = {
-    "1 минута",
-    "3 минуты", 
-    "10 минут",
-    "15 минут",
-    "30 минут",
-    "45 минут",
-    "1 час",
-    "2 часа",
-    "Кастомный"
+    "1 minute",
+    "3 minutes", 
+    "10 minutes",
+    "15 minutes",
+    "30 minutes",
+    "45 minutes",
+    "1 hour",
+    "2 hours",
+    "Custom"
 };
 
 Display::Display() : tft(nullptr), lastProgressPercent(255), needsFullRedraw(true) {
@@ -24,32 +24,16 @@ Display::~Display() {
 }
 
 void Display::begin() {
-    // Configure pins manually first
-    pinMode(PIN_TFT_CS, OUTPUT);
-    pinMode(PIN_TFT_DC, OUTPUT);
-    pinMode(PIN_TFT_RST, OUTPUT);
-    
-    // Hardware reset sequence for ILI9486
-    digitalWrite(PIN_TFT_RST, HIGH);
-    delay(10);
-    digitalWrite(PIN_TFT_RST, LOW);
-    delay(20);  // Hold reset low for 20ms
-    digitalWrite(PIN_TFT_RST, HIGH);
-    delay(150); // Wait for display to initialize
-    
-    // Initialize SPI first
+    // Start SPI bus
     SPI.begin();
-    SPI.setClockDivider(SPI_CLOCK_DIV2);  // 8MHz on 16MHz Arduino
-    SPI.setDataMode(SPI_MODE0);
-    SPI.setBitOrder(MSBFIRST);
     
-    // Create and initialize display
-    tft = new Adafruit_ILI9341(PIN_TFT_CS, PIN_TFT_DC, PIN_TFT_RST);
+    // Create display instance - uses default pins for Waveshare shield
+    tft = new Waveshare_ILI9486();
+    
+    // Initialize display
     tft->begin();
     
-    // Additional delay after begin
-    delay(100);
-    
+    // Set rotation and clear screen
     tft->setRotation(SCREEN_ROTATION);
     tft->fillScreen(COLOR_BACKGROUND);
     
@@ -177,7 +161,7 @@ void Display::drawMenuScreen(uint8_t selectedIndex, bool soundEnabled) {
     tft->setTextSize(FONT_SMALL_SIZE);
     tft->setTextColor(COLOR_TEXT);
     tft->setCursor(20, INFO_Y + 5);
-    tft->print("Звук: ");
+    tft->print("Sound: ");
     tft->print(soundEnabled ? "[ON]  " : "[OFF] ");
     tft->print(soundEnabled ? "\x07" : "X"); // Bell or X character
 }
@@ -224,7 +208,7 @@ void Display::drawCustomSetupScreen(uint8_t hours, uint8_t minutes, uint8_t seco
                                     uint8_t selectedField) {
     if (needsFullRedraw) {
         clear();
-        drawTitle("УСТАНОВИТЬ ВРЕМЯ");
+        drawTitle("SET TIME");
         needsFullRedraw = false;
     }
     
@@ -266,23 +250,23 @@ void Display::drawCustomSetupScreen(uint8_t hours, uint8_t minutes, uint8_t seco
     tft->setTextSize(FONT_SMALL_SIZE);
     tft->setTextColor(COLOR_GRAY);
     tft->setCursor(70, 210);
-    tft->print("ЧЧ");
+    tft->print("HH");
     tft->setCursor(145, 210);
     tft->print("MM");
     tft->setCursor(220, 210);
-    tft->print("СС");
+    tft->print("SS");
     
     // Help text
     tft->setTextColor(COLOR_TEXT);
     tft->setCursor(20, 300);
-    tft->print("<- -> Выбор поля");
+    tft->print("<- -> Select field");
     tft->setCursor(20, 320);
-    tft->print("^ v Изменить");
+    tft->print("^ v Change value");
     
     // Start button hint
     tft->setTextColor(COLOR_GREEN);
     tft->setCursor(80, 380);
-    tft->print("[ЗАПУСТИТЬ]");
+    tft->print("[START]");
 }
 
 void Display::drawFinishedScreen(Timer* timer) {
@@ -306,14 +290,14 @@ void Display::drawFinishedScreen(Timer* timer) {
     // Finished text
     tft->setTextSize(FONT_TITLE_SIZE);
     tft->setTextColor(COLOR_RED);
-    tft->setCursor(80, CIRCLE_CENTER_Y + 60);
-    tft->print("ГОТОВО!");
+    tft->setCursor(100, CIRCLE_CENTER_Y + 60);
+    tft->print("DONE!");
     
     // Instructions
     tft->setTextSize(FONT_MENU_SIZE);
     tft->setTextColor(COLOR_TEXT);
     tft->setCursor(40, 400);
-    tft->print("Кнопка - сброс");
+    tft->print("Button - reset");
 }
 
 void Display::blinkScreen() {

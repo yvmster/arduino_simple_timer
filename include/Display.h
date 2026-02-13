@@ -3,13 +3,13 @@
 
 #include "Config.h"
 #include <Adafruit_GFX.h>
-#include <Adafruit_ILI9341.h>
+#include <Waveshare_ILI9486.h>
 
 class Timer;  // Forward declaration
 
 class Display {
 private:
-    Adafruit_ILI9341* tft;
+    Waveshare_ILI9486* tft;
     
     // Screen state for partial updates
     char lastTimeString[10];
