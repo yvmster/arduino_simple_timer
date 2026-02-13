@@ -15,7 +15,7 @@ const char* PRESET_NAMES[] = {
     "Custom"
 };
 
-Display::Display() : tft(nullptr), lastProgressPercent(255), needsFullRedraw(true) {
+Display::Display() : tft(nullptr), lastProgressPercent(255), needsFullRedraw(true), circleBgDrawn(false) {
     lastTimeString[0] = '\0';
 }
 
@@ -44,15 +44,19 @@ void Display::begin() {
 void Display::clear() {
     tft->fillScreen(COLOR_BACKGROUND);
     needsFullRedraw = true;
+    circleBgDrawn = false;
 }
 
 void Display::drawCircleProgress(uint8_t percent, bool isWarning) {
     uint16_t color = isWarning ? COLOR_PROGRESS_WARN : COLOR_PROGRESS_RUN;
     
-    // Draw background circle (gray)
-    for (uint8_t i = 0; i < CIRCLE_LINE_WIDTH; i++) {
-        tft->drawCircle(CIRCLE_CENTER_X, CIRCLE_CENTER_Y, 
-                       (CIRCLE_DIAMETER / 2) - i, COLOR_PROGRESS_BG);
+    // Draw background circle (gray) - only on first draw after full redraw
+    if (!circleBgDrawn) {
+        for (uint8_t i = 0; i < CIRCLE_LINE_WIDTH; i++) {
+            tft->drawCircle(CIRCLE_CENTER_X, CIRCLE_CENTER_Y, 
+                           (CIRCLE_DIAMETER / 2) - i, COLOR_PROGRESS_BG);
+        }
+        circleBgDrawn = true;
     }
     
     // Draw progress arc
@@ -173,35 +177,33 @@ void Display::drawTimerScreen(Timer* timer) {
     uint8_t progress = timer->getProgressPercent();
     bool isWarning = timer->isWarning();
     
-    // Check if time changed
-    if (needsFullRedraw || strcmp(timeStr, lastTimeString) != 0 || 
-        progress != lastProgressPercent) {
-        
-        if (needsFullRedraw) {
-            clear();
-            needsFullRedraw = false;
-        }
-        
-        // Clear circle area for redraw
-        tft->fillRect(CIRCLE_CENTER_X - CIRCLE_DIAMETER/2 - 5, 
-                      CIRCLE_CENTER_Y - CIRCLE_DIAMETER/2 - 5,
-                      CIRCLE_DIAMETER + 10, CIRCLE_DIAMETER + 10, 
-                      COLOR_BACKGROUND);
-        
-        // Draw progress circle
+    // Full redraw only on first call or explicit request
+    if (needsFullRedraw) {
+        clear();
+        circleBgDrawn = false;  // Reset background flag for circle
+        drawTitle(timer->getName());
         drawCircleProgress(progress, isWarning);
-        
-        // Draw time in center
         drawTimeInCenter(timeStr, isWarning ? COLOR_PROGRESS_WARN : COLOR_TEXT);
-        
-        // Update last values
         strcpy(lastTimeString, timeStr);
+        lastProgressPercent = progress;
+        needsFullRedraw = false;
+        return;
+    }
+    
+    // Update progress only if changed
+    if (progress != lastProgressPercent) {
+        drawCircleProgress(progress, isWarning);
         lastProgressPercent = progress;
     }
     
-    // Always update title (in case it changed)
-    tft->fillRect(0, TITLE_Y - 5, SCREEN_WIDTH, 25, COLOR_BACKGROUND);
-    drawTitle(timer->getName());
+    // Update time only if changed - erase old then draw new
+    if (strcmp(timeStr, lastTimeString) != 0) {
+        // Erase old time by drawing with background color
+        drawTimeInCenter(lastTimeString, COLOR_BACKGROUND);
+        // Draw new time
+        drawTimeInCenter(timeStr, isWarning ? COLOR_PROGRESS_WARN : COLOR_TEXT);
+        strcpy(lastTimeString, timeStr);
+    }
 }
 
 void Display::drawCustomSetupScreen(uint8_t hours, uint8_t minutes, uint8_t seconds, 

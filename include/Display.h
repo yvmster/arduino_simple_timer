@@ -15,6 +15,7 @@ private:
     char lastTimeString[10];
     uint8_t lastProgressPercent;
     bool needsFullRedraw;
+    bool circleBgDrawn;
     
     // Drawing helpers
     void drawCircleProgress(uint8_t percent, bool isWarning);
