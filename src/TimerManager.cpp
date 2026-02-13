@@ -120,8 +120,8 @@ void TimerManager::handleMenuState() {
 
 void TimerManager::startTimer(uint8_t presetIndex) {
     const char* presetNames[] = {
-        "1 минута", "3 минуты", "10 минут", "15 минут",
-        "30 минут", "45 минут", "1 час", "2 часа"
+        "1 minute", "3 minutes", "10 minutes", "15 minutes",
+        "30 minutes", "45 minutes", "1 hour", "2 hours"
     };
     
     delete currentTimer;
@@ -138,7 +138,7 @@ void TimerManager::startCustomTimer() {
     uint32_t totalSeconds = customHours * 3600 + customMinutes * 60 + customSeconds;
     
     delete currentTimer;
-    currentTimer = new Timer(8, "Кастомный", totalSeconds);
+    currentTimer = new Timer(8, "Custom", totalSeconds);
     currentTimer->start();
     
     appState = AppState::TIMER_RUNNING;
