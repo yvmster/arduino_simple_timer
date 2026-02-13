@@ -1,35 +1,37 @@
 # Arduino Simple Timer
 
-Многофункциональный таймер для Arduino UNO с TFT дисплеем и интуитивным управлением через джойстик.
+Multi-functional timer for Arduino UNO with TFT display and intuitive joystick control.
 
-## Описание
+## Description
 
-Удобный набор таймеров с круговым индикатором прогресса, поддержкой 9 пресетов и кастомного времени. Разработан для Arduino UNO с тем же оборудованием, что и проект [arduino_flappybird](https://github.com/yvmster/arduino_flappybird).
+A convenient timer set with circular progress indicator, supporting 9 presets and custom time. Designed for Arduino UNO with the same hardware as the [arduino_flappybird](https://github.com/yvmster/arduino_flappybird) project.
 
-## Железо
+## Hardware
 
-### Компоненты
+### Components
 
 - **Arduino UNO** (ATMEGA328P, 16MHz, 2KB RAM, 32KB Flash)
-- **Waveshare ILI9486 TFT 3.5"** (320×480 пикселей, портретная ориентация)
-- **Trema Set Shield** (расширительная плата для модулей)
-- **3D Joystick** (Trema v2.0) - управление и выбор
-- **Красная кнопка** (Trema module A3) - отмена/сброс/выключение звука
-- **Buzzer/Piezo** (Trema v2.0 D3) - звуковые сигналы
+- **Waveshare ILI9486 TFT 3.5"** (320×480 pixels, portrait orientation)
+- **Trema Set Shield** (expansion board for modules)
+- **3D Joystick** (Trema v2.0) - navigation
+- **Green button** (Trema module A0) - select/start
+- **Red button** (Trema module A3) - cancel/reset/toggle sound
+- **Buzzer/Piezo** (Trema v2.0 D3) - sound effects
 
-### Распиновка
+### Pinout
 
-#### Джойстик
-- **Ось X** → A1 (навигация влево/вправо)
-- **Ось Y** → A2 (навигация вверх/вниз)
-- **Кнопка** → D2 (выбор/подтверждение)
+#### Joystick
+- **X Axis** → A1 (left/right navigation)
+- **Y Axis** → A2 (up/down navigation)
+- **Button** → D2 (not used)
 
-#### Кнопки
-- **Красная кнопка (A3)**:
-  - Короткое нажатие: отмена/сброс/стоп
-  - Длинное нажатие (500 мс): включение/выключение звука
+#### Buttons
+- **Green button (A0)**: select preset / start timer / confirm
+- **Red button (A3)**:
+  - Short press: cancel / reset / stop
+  - Long press (500 ms): toggle sound on/off
 
-#### Дисплей (SPI)
+#### Display (SPI)
 - **CS** → D10
 - **DC** → D9
 - **RST** → D8
@@ -40,186 +42,193 @@
 - **LED** → 5V
 - **GND** → GND
 
-#### Звук
+#### Sound
 - **Buzzer** → D3 (PWM)
 
-## Функционал
+## Features
 
-### Пресеты таймеров
+### Timer Presets
 
-9 предустановленных таймеров:
-1. **1 минута** - для быстрых задач
-2. **3 минуты** - яйцо всмятку
-3. **10 минут** - короткий перерыв
-4. **15 минут** - помидоро-техника
-5. **30 минут** - средний перерыв
-6. **45 минут** - тренировка
-7. **1 час** - длинный перерыв
-8. **2 часа** - длительная задача
-9. **Кастомный** - ручная установка до 9:59:59
+9 preset timers:
+1. **1 minute** - for quick tasks
+2. **3 minutes** - soft-boiled egg
+3. **10 minutes** - short break
+4. **15 minutes** - pomodoro technique
+5. **30 minutes** - medium break
+6. **45 minutes** - workout
+7. **1 hour** - long break
+8. **2 hours** - long task
+9. **Custom** - manual setup up to 9:59:59
 
-### Режим работы
+### Operating Mode
 
-- **Последовательный**: только один активный таймер
-- При запуске нового таймера - текущий ставится на паузу
-- **Без auto-restart**: ручной запуск после окончания
+- **Sequential**: only one active timer at a time
+- When starting a new timer - current one pauses
+- **No auto-restart**: manual start after completion
 
-### Управление
+### Controls
 
-**Джойстик:**
-- Вверх/вниз: навигация по меню пресетов
-- Влево/вправо: в режиме кастомного таймера - изменение цифр (часы→минуты→секунды)
-- Кнопка джойстика: выбор/запуск/подтверждение
+**Joystick:**
+- Up/Down: navigate through preset menu
+- Left/Right: in custom timer mode - change digits (hours→minutes→seconds)
 
-**Красная кнопка (A3):**
-- Короткое нажатие: отмена текущего действия / сброс таймера / остановка
-- Длинное нажатие (500 мс): переключение звука вкл/выкл
+**Green button (A0):**
+- Select preset / start timer / confirm
 
-**Настройка кастомного времени:**
-- Джойстик влево/вправо: переключение между полями (часы, минуты, секунды)
-- Джойстик вверх/вниз: увеличение/уменьшение значения
-- Кнопка джойстика: подтвердить и запустить
+**Red button (A3):**
+- Short press: cancel current action / reset timer / stop
+- Long press (500 ms): toggle sound on/off
 
-## UI Дизайн
+**Custom time setup:**
+- Joystick left/right: switch between fields (hours, minutes, seconds)
+- Joystick up/down: increase/decrease value
+- Green button: confirm and start
 
-### Главный экран (выбор пресета)
+## UI Design
+
+### Main Screen (preset selection)
 
 ```
 ┌─────────────────────┐
 │   SIMPLE TIMER      │
 ├─────────────────────┤
-│  → 1 минута         │
-│    3 минуты         │
-│    10 минут         │
-│    15 минут         │
+│  → 1 minute         │
+│    3 minutes        │
+│    10 minutes       │
+│    15 minutes       │
 │    ...              │
 ├─────────────────────┤
-│  Звук: [ON]  🔊    │
+│  Sound: [ON]  🔊   │
 └─────────────────────┘
 ```
 
-### Экран работающего таймера
+### Timer Running Screen
 
 ```
 ┌─────────────────────┐
-│   ЯЙЦО ВАРИТЬСЯ     │  ← Название таймера (18px)
+│   15 minutes        │  ← Timer name (18px)
 │                     │
 │                     │
 │                     │
 │    ╭───────────╮    │
 │    │           │    │
-│    │  00:03:45 │    │  ← Время 48px, автоматический формат
-│    │           │    │     MM:SS для <1ч, HH:MM:SS для ≥1ч
-│    │ ██████████│    │  ← Круг 200px, линия 20px
-│    ╰───────────╯    │     Зелёный → Красный (последние 10с)
-│                     │     Серый фон круга
+│    │  00:03:45 │    │  ← Time 48px, auto format
+│    │           │    │     MM:SS for <1h, HH:MM:SS for ≥1h
+│    │ ██████████│    │  ← Circle 200px, line 20px
+│    ╰───────────╯    │     Green → Red (last 10s)
+│                     │     Gray circle background
 ├─────────────────────┤
-│  [СТОП]  [СБРОС]   │
+│  [STOP]  [RESET]   │
 └─────────────────────┘
 ```
 
-### Экран кастомного таймера
+### Custom Timer Screen
 
 ```
 ┌─────────────────────┐
-│   УСТАНОВИТЬ ВРЕМЯ  │
+│   SET TIME          │
 │                     │
-│    ЧЧ  :  ММ  :  СС │
-│   [00]   [05]  [00] │  ← Выбранное поле подсвечивается
+│    HH  :  MM  :  SS │
+│   [00]   [05]  [00] │  ← Selected field highlighted
 │                     │
-│  ← Джойстик: влево/вправо - выбор поля
-│  ↑↓ Джойстик: +/- значение
+│  ← Joystick: left/right - select field
+│  ↑↓ Joystick: +/- value
 ├─────────────────────┤
-│  [ЗАПУСТИТЬ]        │
+│  [START]            │
 └─────────────────────┘
 ```
 
-## Звуковые эффекты
+## Sound Effects
 
-| Событие | Тип | Описание |
-|---------|-----|----------|
-| Выбор пресета | Мелодия | Короткий звук подтверждения |
-| Старт таймера | Мелодия | Возрастающая тональность |
-| Пауза | Мелодия | Падающая тональность |
-| Сброс | Мелодия | Двойной короткий сигнал |
-| 10 секунд до конца | Мелодия | Предупреждающие "тики" |
-| Окончание | Мелодия | Мелодия завершения + мигание экрана |
-| Переключение звука | Сигнал | Короткий сигнал (1000Hz, 30ms) |
+| Event | Type | Description |
+|-------|------|-------------|
+| Preset selection | Melody | Short confirmation sound |
+| Timer start | Melody | Rising tone |
+| Pause | Melody | Falling tone |
+| Reset | Melody | Double short beep |
+| 10 seconds left | Melody | Warning ticks |
+| Completion | Melody | Completion melody + screen blink |
+| Toggle sound | Signal | Short signal (1000Hz, 30ms) |
 
-**Возможность отключения звука:** длинное нажатие красной кнопки (500 мс)
+**Sound toggle:** long press red button (500 ms)
 
-## Индикация окончания
+## Completion Indication
 
-Когда таймер заканчивается:
-1. **Звук:** проигрывается мелодия окончания
-2. **Визуал:** экран мигает 3 раза
-3. **Индикатор:** круг становится полностью красным
-4. **Состояние:** ожидание нажатия кнопки для сброса
+When timer completes:
+1. **Sound:** completion melody plays
+2. **Visual:** screen blinks 3 times
+3. **Indicator:** circle turns fully red
+4. **State:** waiting for button press to reset
 
-## Сохранение настроек
+## Settings Storage
 
-- **Звук:** состояние вкл/выкл сохраняется в EEPROM
-- **Сохранение:** при изменении настроек (проверка в loop)
-- **Загрузка:** при старте устройства
+- **Sound:** on/off state saved to EEPROM
+- **Save:** on settings change (checked in loop)
+- **Load:** on device startup
 
-## Требования к реализации
+## Technical Details
 
-### Цветовая схема (RGB565)
+### Color Scheme (RGB565)
 
 ```cpp
-#define COLOR_BACKGROUND    0x0000  // Чёрный
-#define COLOR_TEXT          0xFFFF  // Белый
-#define COLOR_PROGRESS_BG   0x4208  // Серый (фон круга)
-#define COLOR_PROGRESS_RUN  0x07E0  // Зелёный (в процессе)
-#define COLOR_PROGRESS_WARN 0xF800  // Красный (последние 10 сек)
-#define COLOR_HIGHLIGHT     0xFFE0  // Жёлтый (выбранный элемент)
+#define COLOR_BACKGROUND    0x0000  // Black
+#define COLOR_TEXT          0xFFFF  // White
+#define COLOR_PROGRESS_BG   0x4208  // Gray (circle background)
+#define COLOR_PROGRESS_RUN  0x07E0  // Green (running)
+#define COLOR_PROGRESS_WARN 0xF800  // Red (last 10 sec)
+#define COLOR_HIGHLIGHT     0xFFE0  // Yellow (selected item)
 ```
 
-### Шрифты
+### Fonts
 
-- **Заголовок:** 18px (название таймера)
-- **Время:** 48px (центральное отображение)
-- **Меню:** 16px (список пресетов)
-- **Инфо:** 12px (подсказки)
+- **Title:** 18px (timer name)
+- **Time:** 48px (center display)
+- **Menu:** 16px (preset list)
+- **Info:** 12px (hints)
 
-### Производительность
+### Performance
 
-- **FPS:** ~10 обновлений экрана в секунду
-- **Обновление:** только изменившиеся области (оптимизация)
-- **Частота опроса:** 50 мс для джойстика и кнопок
+- **FPS:** ~10 screen updates per second
+- **Update:** partial screen updates (optimization)
+- **Polling:** 50 ms for joystick and buttons
 
-## Архитектура проекта
+### Rendering Optimizations
+
+- Background circle drawn only once
+- Progress arc drawn incrementally
+- Time updated by erasing old value with background color, then drawing new
+- No full-screen clear during timer operation
+
+## Project Structure
 
 ```
 arduino_simple_timer/
 ├── include/
-│   ├── Config.h              # Константы, пины, цвета
-│   ├── Display.h             # Отрисовка UI и кругового прогресса
-│   ├── Input.h               # Обработка джойстика и кнопок
-│   ├── Sound.h               # Звуковые эффекты и мелодии
-│   ├── Timer.h               # Класс одного таймера
-│   ├── TimerManager.h        # Управление таймерами и состояниями
-│   └── Screens.h             # Экраны: меню, таймер, настройка
+│   ├── Config.h              # Constants, pins, colors
+│   ├── Display.h             # UI and circular progress rendering
+│   ├── Input.h               # Joystick and button handling
+│   ├── Sound.h               # Sound effects and melodies
+│   ├── Timer.h               # Single timer class
+│   └── TimerManager.h        # Timer management and states
 ├── src/
-│   ├── main.cpp              # Точка входа
-│   ├── Display.cpp           # Реализация графики
-│   ├── Input.cpp             # Реализация ввода
-│   ├── Sound.cpp             # Реализация звука
-│   ├── Timer.cpp             # Реализация таймера
-│   ├── TimerManager.cpp      # Реализация менеджера
-│   └── Screens.cpp           # Реализация экранов
-├── platformio.ini            # Конфигурация PlatformIO
-└── README.md                 # Этот файл
+│   ├── main.cpp              # Entry point
+│   ├── Display.cpp           # Graphics implementation
+│   ├── Input.cpp             # Input implementation
+│   ├── Sound.cpp             # Sound implementation
+│   ├── Timer.cpp             # Timer implementation
+│   └── TimerManager.cpp      # Manager implementation
+├── platformio.ini            # PlatformIO configuration
+└── README.md                 # This file
 ```
 
-## Сборка и загрузка
+## Build and Upload
 
-### Требования
+### Requirements
 
-- **PlatformIO** (рекомендуется) или Arduino IDE
-- **Arduino UNO** с подключенным дисплеем, джойстиком и кнопками
+- **PlatformIO** (recommended) or Arduino IDE
+- **Arduino UNO** with connected display, joystick and buttons
 
-### Установка PlatformIO
+### Install PlatformIO
 
 ```bash
 # Linux/macOS
@@ -229,76 +238,77 @@ pip install platformio
 pip install platformio
 ```
 
-### Сборка проекта
+### Build Project
 
 ```bash
-# Клонировать репозиторий
+# Clone repository
 cd arduino_simple_timer
 
-# Собрать проект
+# Build project
 pio run
 
-# Загрузить на Arduino
+# Upload to Arduino
 pio run --target upload
 
-# Мониторинг Serial (для отладки)
+# Serial monitor (for debugging)
 pio device monitor
 ```
 
-### Библиотеки
+### Libraries
 
-Автоматически устанавливаются через PlatformIO:
+Automatically installed via PlatformIO:
 
 - **Adafruit GFX Library** ^1.11.9
-- **Adafruit ILI9341** ^1.6.0 (совместим с ILI9486)
 - **Adafruit BusIO** ^1.15.0
-- **EEPROM** (встроенная библиотека Arduino)
+- **Waveshare ILI9486** ^2.0.1
+- **EEPROM** (built-in Arduino library)
 
-## Использование памяти
+## Memory Usage
 
-Проект оптимизирован для Arduino UNO:
+Project optimized for Arduino UNO:
 
 - **RAM:** 28.3% (580 bytes / 2048)
-- **Flash:** 71.2% (22952 bytes / 32256)
-- **Статус:** ✅ Сборка успешна
+- **Flash:** 67.4% (21736 bytes / 32256)
+- **Status:** ✅ Build successful
 
-### Оптимизации
+### Optimizations
 
-- Частичное обновление экрана
-- Минимальное использование глобальных переменных
-- Эффективные алгоритмы отрисовки круга (Bresenham)
+- Partial screen updates (no flickering)
+- Minimal global variables usage
+- Efficient circle rendering algorithms
+- Incremental progress bar updates
 
-## Режим отладки
+## Debug Mode
 
-Включите отладку в `include/Config.h`:
+Enable debug in `include/Config.h`:
 
 ```cpp
 #define DEBUG_ENABLED true
 ```
 
-Вывод в Serial:
-- Информация об инициализации
-- Свободная RAM память
-- Отладочные сообщения состояний
+Serial output:
+- Initialization info
+- Free RAM memory
+- State debug messages
 
-## Возможные расширения
+## Possible Extensions
 
-- [ ] Последние использованные таймеры (история)
-- [ ] Повторяющиеся таймеры (циклические)
-- [ ] Названия для кастомных таймеров
-- [ ] Темная/светлая тема
-- [ ] Экспорт/импорт пресетов
-- [ ] Статистика использования
+- [ ] Recently used timers (history)
+- [ ] Repeating timers (cyclic)
+- [ ] Custom timer names
+- [ ] Dark/light theme
+- [ ] Export/import presets
+- [ ] Usage statistics
 
-## Лицензия
+## License
 
-Проект создан в образовательных целях. Используйте свободно для обучения и экспериментов.
+Project created for educational purposes. Use freely for learning and experiments.
 
-## Благодарности
+## Credits
 
-- Архитектура вдохновлена: [arduino_flappybird](https://github.com/yvmster/arduino_flappybird)
-- Библиотеки: Adafruit Industries
+- Architecture inspired by: [arduino_flappybird](https://github.com/yvmster/arduino_flappybird)
+- Libraries: Adafruit Industries, Waveshare
 
 ---
 
-**Приятного использования! ⏱️**
+**Enjoy using! ⏱️**
