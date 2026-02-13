@@ -55,8 +55,8 @@ void Display::drawCircleProgress(uint8_t percent, bool isWarning) {
 void Display::drawCircleArc(int16_t x, int16_t y, int16_t radius, 
                             float startAngle, float endAngle, 
                             uint16_t color, uint8_t thickness) {
-    // Simple implementation using line segments
-    int16_t steps = 120; // Number of line segments
+    // Optimized implementation - fewer steps for better performance
+    int16_t steps = 60; // Reduced from 120 for better performance
     float angleStep = (endAngle - startAngle) / steps;
     
     int16_t lastX = x + radius * cos(startAngle * PI / 180.0f);
@@ -67,10 +67,9 @@ void Display::drawCircleArc(int16_t x, int16_t y, int16_t radius,
         int16_t newX = x + radius * cos(angle * PI / 180.0f);
         int16_t newY = y + radius * sin(angle * PI / 180.0f);
         
-        // Draw thick line
+        // Draw thick line using single drawLine with thickness
         for (int8_t t = -thickness / 2; t <= thickness / 2; t++) {
-            tft->drawLine(lastX + t, lastY, newX + t, newY, color);
-            tft->drawLine(lastX, lastY + t, newX, newY + t, color);
+            tft->drawLine(lastX + t, lastY + t, newX + t, newY + t, color);
         }
         
         lastX = newX;
